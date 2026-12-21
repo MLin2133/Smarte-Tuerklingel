@@ -169,3 +169,20 @@ Anstelle eines separaten USB-Steckernetzteils lässt sich die 5V-Versorgung für
 4. **Sicherheitshinweise:**
    * Der **Optokoppler (`PC817`)** an `D5` bleibt trotzdem zwingend erforderlich, um den ESP8266 vor den hohen Induktions-Spannungsspitzen der Gong-Spule zu schützen.
    * Falls später einmal ein USB-Kabel an den Wemos D1 Mini angeschlossen wird, vorher die `5V`-Leitung vom LM2596 trennen (künftige Firmware-Updates laufen ohnehin bequem kabellos per Browser-`.bin`-Upload oder OTA).
+
+---
+
+## ☕ Unterstützung
+
+Wenn dir dieses Projekt gefällt, du es erfolgreich nachgebaut hast und meine Arbeit freiwillig mit einem Kaffee unterstützen möchtest, freue ich mich sehr darüber:
+
+
+---
+
+## ⚠️ Haftungsausschluss & Sicherheitshinweis
+
+Alle in diesem Repository bereitgestellten Schaltpläne, Quellcodes, 3D-Druckdateien und Anleitungen wurden nach bestem Wissen und Gewissen erstellt, dienen jedoch ausschließlich zu Informations- und Bastelzwecken.
+
+* **Nachbau auf eigene Gefahr:** Der Nachbau, die Installation und der Betrieb der Hardware und Software erfolgen vollständig auf eigenes Risiko.
+* **Elektrische Sicherheit:** Bei Projekten, die mit Kleinspannung (`bis 24V DC`), Wechselspannung (`8V–12V AC` Klingeltrafo) oder in der Nähe von Netzspannung (`230V AC`, z. B. im Sicherungskasten auf einer Hutschiene) betrieben werden, sind die geltenden VDE-Vorschriften und Sicherheitsregeln einzuhalten. Arbeiten an 230V-Anlagen dürfen ausschließlich von einer ausgebildeten Elektrofachkraft durchgeführt werden.
+* **Keine Gewährleistung:** Es wird keinerlei Haftung oder Gewährleistung für die Richtigkeit, Vollständigkeit, Funktion sowie für eventuelle direkte oder indirekte Schäden an Personen, Geräten (z. B. ESP8266, FRITZ!Box, Uhrenmechanik) oder Gebäuden übernommen.
