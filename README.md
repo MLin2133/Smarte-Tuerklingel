@@ -80,12 +80,9 @@ Damit die Klingel deine Telefone anrufen kann und sich zuverlässig mit dem Heim
    * Der ESP8266 unterstützt **nur 2,4-GHz-WLAN** und **WPA2 (CCMP)**. Stelle unter **WLAN → Sicherheit** den WPA-Modus auf **„WPA2 (CCMP)“** (nicht *WPA2 + WPA3*).
 
 ### 2. Dateien vorbereiten & flashen (Wichtig: 4 MB Flash!)
-1. Öffne `Smart_Tuerklingel_Pro.ino` in der Arduino IDE und stelle sicher, dass **`bootscreen.h`** im selben Sketch-Ordner liegt.
-2. Wähle unter **Werkzeuge** zwingend die richtige Speicheraufteilung aus (bei `1MB` entsteht eine Neustart-Schleife):
-   * **Board:** `LOLIN(WEMOS) D1 R2 & mini` (oder `NodeMCU 1.0 (ESP-12E Module)`)
-   * **Flash Size:** **`4MB (FS:2MB OTA:~1019KB)`**
-   * **Erase Flash:** Bei Erstinstallation oder Projektwechsel einmalig auf **`All Flash Contents`** stellen.
-3. Kompiliere den Sketch und lade ihn per USB auf deinen ESP8266.
+1. Flashe die fertige Datei **`Smart_Tuerklingel_Pro.ino.bin`** auf deinen ESP8266.
+2. Verbinde dich nach dem Start mit dem WLAN-Hotspot **`Tuerklingel-Setup`** (ohne Passwort) und hinterlege unter **`http://192.168.4.1`** deine Heimnetz-Zugangsdaten.
+3. Öffne anschließend im Browser **`http://klingel.local`** (oder die auf dem OLED-Display unter *WLAN-INFO* angezeigte IP-Adresse).
 
 ### 3. WLAN & Basis-Setup durchführen
 1. Nach dem ersten Start spannt der ESP8266 für 3 Minuten ein eigenes offenes WLAN auf: **`Tuerklingel-Setup`** (ohne Passwort).
