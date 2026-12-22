@@ -78,9 +78,6 @@ Falls du die Firmware lieber manuell einspielen möchtest, kannst du die aktuell
 1. Verbinde dich nach dem Neustart mit dem offenen WLAN-Hotspot **`Tuerklingel-Setup`** und hinterlege im Portal (`http://192.168.4.1`) dein 2,4-GHz-Heimnetz.
 2. Öffne anschließend **`http://klingel.local`** im Browser und durchlaufe den **Ersteinrichtungs-Assistenten**.
 
-
-## 🚀 Ersteinrichtung
-
 ### 1. FRITZ!Box vorbereiten (TR-064, Benutzer, Wählhilfe & WLAN)
 Damit die Klingel deine Telefone anrufen kann und sich zuverlässig mit dem Heimnetz verbindet, prüfe einmalig folgende Einstellungen unter **`http://fritz.box`**:
 
@@ -98,12 +95,7 @@ Damit die Klingel deine Telefone anrufen kann und sich zuverlässig mit dem Heim
 4. **WLAN-Kompatibilität prüfen:**
    * Der ESP8266 unterstützt **nur 2,4-GHz-WLAN** und **WPA2 (CCMP)**. Stelle unter **WLAN → Sicherheit** den WPA-Modus auf **„WPA2 (CCMP)“** (nicht *WPA2 + WPA3*).
 
-### 2. Dateien vorbereiten & flashen (Wichtig: 4 MB Flash!)
-1. Flashe die fertige Datei **`Smart_Tuerklingel_Pro.ino.bin`** auf deinen ESP8266.
-2. Verbinde dich nach dem Start mit dem WLAN-Hotspot **`Tuerklingel-Setup`** (ohne Passwort) und hinterlege unter **`http://192.168.4.1`** deine Heimnetz-Zugangsdaten.
-3. Öffne anschließend im Browser **`http://klingel.local`** (oder die auf dem OLED-Display unter *WLAN-INFO* angezeigte IP-Adresse).
-
-### 3. WLAN & Basis-Setup durchführen
+### 2. WLAN & Basis-Setup durchführen
 1. Nach dem ersten Start spannt der ESP8266 für 3 Minuten ein eigenes offenes WLAN auf: **`Tuerklingel-Setup`** (ohne Passwort).
 2. Verbinde dich mit diesem WLAN und öffne im Browser **`http://192.168.4.1`**, um dein 2,4-GHz-Heimnetz einzurichten.
 3. Öffne anschließend im Browser **`http://klingel.local`** (oder die im Router / auf dem OLED unter *WLAN-INFO* angezeigte IP-Adresse).
