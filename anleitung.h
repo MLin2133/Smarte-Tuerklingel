@@ -2,82 +2,65 @@
 #include <Arduino.h>
 
 const char anleitung_text[] PROGMEM = R"rawliteral(
-Smarte Fallblattuhr Pro (Siemens 12V) – Projektbeschreibung & Bedienungsanleitung
+Smarte Türklingel Pro – Projektbeschreibung & Bedienungsanleitung
 
 1. Funktionsbeschreibung
-Die Smarte Fallblattuhr Pro ist eine intelligente, vollständig lokal im Heimnetz arbeitende Steuerung für historische 12V-Fallblatt-Nebenuhren (z. B. Siemens Frankreich, Bodet, Pragotron, T&N) auf Basis eines Wemos D1 Mini (ESP8266) und eines 1,3-Zoll-OLED-Displays. Der Mikrocontroller ersetzt eine zentrale Mutteruhr, indem er jede Minute einen polwechselnden 12V-Gleichstromimpuls (+12V / -12V im Wechsel) über eine H-Brücke (DRV8871 oder L298N) an die Uhrenspule ausgibt. Die Uhrzeit wird automatisch über NTP synchronisiert (inkl. automatischer deutscher Sommer-/Winterzeitumstellung). Nach einem Stromausfall erkennt der ESP8266 anhand des im Flash-Speicher gesicherten Blattstandes die Differenz zur echten Zeit und spult die Fallblätter im schonenden Schnellvorlauf automatisch vor. Über ein 1,3" OLED-Display mit Drehencoder sowie ein passwortgeschütztes Web-Dashboard lassen sich Blattstand, Polarität, Impulslänge, Nachtruhe, Ton, Status-LED und ntfy-Push komfortabel verwalten.
+Die Smarte Türklingel Pro ist eine autarke, vollständig lokal im Heimnetz arbeitende Türklingel-Erweiterung auf Basis eines Wemos D1 Mini (ESP8266). Beim Betätigen des Klingeltasters schaltet sie zuerst einen optionalen externen Hausgong (über ein 5V-Relais an D0), spielt anschließend eine von 5 wählbaren Piezo-Gong-Melodien ab und löst über die lokale TR-064-Schnittstelle einer FRITZ!Box (per speichersparendem HTTP-Digest ohne externe SOAP-Bibliothek) einen internen Rundruf (**9) auf allen DECT-/IP-Telefonen aus. Nach einer einstellbaren Klingeldauer (Standard: 7 Sekunden) legt sie automatisch wieder auf. Alle Ereignisse werden dauerhaft im EEPROM gespeichert, auf einem 1,3" SH1106 OLED-Display angezeigt, per Drehencoder (KY-040) bedient und über ein passwortgeschütztes Web-Dashboard sowie optional via ntfy-Push verwaltet.
 
-1.0 Highlights & Ausstattung
-- Zero-Code-Inbetriebnahme (Web-Setup-Assistent): Nach dem Flashen sind keinerlei Änderungen am Quellcode nötig – nach der WLAN-Verbindung startet automatisch ein geführter Einrichtungs-Assistent im Browser (http://fallblattuhr.local bzw. IP-Adresse) zur Festlegung von Admin-Passwort, aktuellem mechanischen Blattstand, Impulslänge (Standard: 700 ms) und optionaler ntfy-Push-Benachrichtigung.
-- Ausfallsichere LittleFS-Speicherung & Intelligente Zeitumstellung: Nach jedem Minutenschritt werden Blattstand und letzte Polarität sicher im LittleFS-Dateisystem (/state.json & /config.json) abgelegt. Bei Umstellung auf Sommerzeit (+1 Std.) spult die Uhr automatisch 60 Minuten vor; bei Umstellung auf Winterzeit (-1 Std.) pausiert sie mechanikschonend für 60 Minuten, statt 23 Stunden durchzurasseln.
-- Lokale Bedienung (7 Menüseiten): Kontrastreiches 1,3-Zoll-OLED-Display (SH1106) mit Drehgeber (Rotary Encoder), individueller Startgrafik inkl. ML-Logo (bootscreen.h), Live-Statusanzeige („SYNCHRON“ / „VORLAUF“ / „NACHTRUHE“ / „WINTERZEIT“), direkter Kalibrierung am Gerät, Polaritäts-Umkehr, Impulslängen-Anpassung, akustischem Feedback über einen Piezo-Buzzer (D8) sowie einer WS2812B-Status-LED an D4 (Grün = synchron, Cyan = 12V-Impuls aktiv, Orange = Schnellvorlauf, Gelb = Winterzeit-Pause, Blau = Warte auf NTP, Aus = Nachtruhe).
-- Smartes Web-Dashboard: Live-NTP-Datum & Uhrzeit, mechanischer Blattstand, Gesamtzähler der geschalteten Impulse, 1-Klick-Buttons für „+1 Minute vorschalten“ und „Polarität umkehren“, bequeme Blätter-Kalibrierung per Uhrzeit-Eingabe, Ereignis-Protokoll (letzte 40 Vorgänge mit CSV-Export), JSON-Backup & Restore sowie passwortgeschützte Einstellungen für Impulslänge (300–1500 ms), Schnellvorlauf-Pause (800–3000 ms), ntfy-Push-Server & Kanal, Nachtruhe-Zeiten, NTP-Zeitserver, Ton-/LED-Steuerung, Passwort-Änderung, WLAN-/Werks-Reset, ESP-Neustart und direktes Browser-Firmware-Update (.bin).
-- WLAN & kabellose Updates (OTA & Web-Updater): Integrierter WiFiManager (WLAN: Fallblattuhr-Setup / IP: 192.168.4.1), automatische Uhrzeit-Synchronisation (NTP) sowie kabellose Firmware-Updates sowohl direkt aus der Arduino IDE (ArduinoOTA) als auch per .bin-Upload direkt im Web-Dashboard.
-
-1.1 Warum eine eigene smarte Mutteruhr statt eines einfachen Taktgebers? (Pro & Kontra)
-Vorteile der Smarten Fallblattuhr Pro (Pros)
-- 100 % autonom & atomuhrgenau: Kein manuelles Nachstellen bei Stromausfällen oder bei der Sommer-/Winterzeitumstellung mehr nötig.
-- Mechanikschonender Betrieb: Einstellbare Impulslänge und definierte Ruhepausen beim Schnellvorlauf schonen die 40–50 Jahre alte Spule und Mechanik der Siemens-Uhr.
-- Nachtruhe-Funktion: Auf Wunsch bleibt die Uhr nachts komplett lautlos stehen und holt die verpassten Minuten morgens zur eingestellten Weckzeit automatisch nach.
-- Unauffällige Integration: Die kompakte Elektronik (Wemos D1 Mini, DRV8871/L298N, Step-Down-Wandler) passt problemlos unsichtbar mit in das Gehäuse der Fallblattuhr.
-
-Vorteile eines simplen Quarz-Taktgebers (Kontras des ESP8266-Controllers)
-- Geringerer Ruhestrom: Ein reiner Quarz-Impulsgeber ohne WLAN benötigt weniger Standby-Strom, bietet dafür aber weder automatische Zeitumstellung noch Web-Kalibrierung oder Schnellvorlauf nach Stromausfall.
+Highlights & Ausstattung
+• Zero-Code-Inbetriebnahme (Web-Setup-Assistent): Nach dem Flashen sind keinerlei Änderungen am Quellcode nötig – nach der WLAN-Verbindung startet automatisch ein geführter Einrichtungs-Assistent im Browser (http://klingel.local bzw. IP-Adresse) zur Festlegung von Admin-/OTA-Passwort, FRITZ!Box-IP, TR-064-Benutzerdaten, Ziel-Rufnummer (**9) und optionalem ntfy-Kanal.
+• FRITZ!Box TR-064 Rundruf & automatisches Auflegen: Wählt bei Klingelbetätigung vollautomatisch die hinterlegte interne Rufnummer (z. B. **9 für alle Telefone oder **610 für ein einzelnes Gerät) und beendet den Ruf nach 3–30 Sekunden automatisch via X_AVM-DE_DialHangup.
+• Externer Hausgong & 5 Piezo-Melodien: Schaltet bei Klingelbetätigung zuerst das 5V-Relais für den bestehenden Hausgong (D0) und spielt danach eine von 5 wählbaren Melodien auf dem internen Piezo-Buzzer (D8) ab (Klassik Zweiklang, Westminster-Gong, Dreiklang Aufsteigend, Retro-Münze oder Dezent & Kurz).
+• Lokale Bedienung (8 Menüseiten): Kontrastreiches 1,3-Zoll-OLED-Display (SH1106) mit Drehgeber (KY-040), Startbildschirm inkl. ML-Logo (bootscreen.h), direktem Test-Klingeln, Ereignis-Verlauf, Rundruf-Umschaltung, Sperrzeit-Anpassung (5–120 Sek.), Umschaltung für internen und externen Gong sowie Nachtruhe-Schalter.
+• Konfigurierbare Nachtruhe: Schaltet den internen Piezo-Gong und die Status-LED (sowie auf Wunsch auch den FRITZ!Box-Telefonrundruf) während festgelegter Ruhezeiten (Standard: 22:00–07:00 Uhr) automatisch stumm.
+• Smartes Web-Dashboard & Backup: Live-Uhrzeit, Betriebs- und FRITZ!Box-Status, Klingel-Protokoll (letzte 40 Ereignisse mit CSV-Export als tuerklingel_protokoll.csv), JSON-Backup & Restore (tuerklingel_pro_backup.json) sowie kabellose Firmware-Updates per ArduinoOTA und direkt per .bin-Upload im Browser.
 
 2. Inbetriebnahme & Erste Einrichtung
 
-Schritt 1: Hardware & 12V-Stromversorgung vorbereiten
-1. Stelle den DC-DC Step-Down-Wandler (LM2596 oder MP1584EN) an einem 12V-DC-Netzteil mit einem Multimeter vorab auf exakt 5,0 V DC ein, BEVOR du den Wemos D1 Mini anschließt.
-2. Verbinde 12V+ und GND mit der H-Brücke (DRV8871 oder L298N). WICHTIG bei Verwendung eines L298N: Ziehe zwingend den 5V-Regler-Jumper auf der Platine ab, da der lineare Onboard-Regler bei 24 V überhitzt und durchbrennt!
-3. Klemme die beiden Ausgänge OUT1 und OUT2 der H-Brücke direkt an die zwei Anschlussklemmen der Siemens-Fallblattuhr.
+Schritt 1: FRITZ!Box vorbereiten (http://fritz.box)
+1. TR-064 aktivieren: Unter Heimnetz -> Netzwerk -> Netzwerkeinstellungen den Haken bei „Zugriff für Anwendungen zulassen“ setzen und übernehmen.
+2. Eigenen Benutzer anlegen: Unter System -> FRITZ!Box-Benutzer einen Benutzer (z. B. Tuerklingel) mit Passwort anlegen und ausschließlich das Recht „Sprachnachrichten, Faxnachrichten, FRITZ!App Fon und Anrufliste“ aktivieren.
+3. Wählhilfe einschalten: Unter Telefonie -> Telefonbuch -> Wählhilfe den Haken bei „Wählhilfe verwenden“ setzen. Wähle unter „Verbindung mit dem Telefon“ kein aktives DECT-Mobilteil aus, sondern einen unbenutzten FON-Anschluss oder ein virtuelles IP-Telefon als Dummy – so klingeln beim Rundruf **9 sofort alle FRITZ!Fons.
+4. WLAN prüfen: Unter WLAN -> Sicherheit den WPA-Modus auf „WPA2 (CCMP)“ stellen (der ESP8266 nutzt 2,4-GHz-WLAN).
 
 Schritt 2: Firmware flashen & WLAN verbinden (WiFiManager)
-1. Öffne Smart_Fallblattuhr_Pro.ino in der Arduino IDE (bootscreen.h muss im selben Ordner liegen).
-2. Stelle unter Werkzeuge zwingend die richtige Flash-Größe ein: Board „LOLIN(WEMOS) D1 R2 & mini“, Flash Size „4MB (FS:2MB OTA:~1019KB)“ sowie bei Erstinstallation Erase Flash „All Flash Contents“ (ohne FS-Partition werden Einstellungen und Blattstand nicht gespeichert).
-3. Flashe den Sketch auf deinen Wemos D1 Mini. Nach dem Start öffnet das Gerät automatisch für 3 Minuten (180 Sekunden) den WLAN-Hotspot „Fallblattuhr-Setup“.
-4. Verbinde dich mit „Fallblattuhr-Setup“ (ohne Passwort), öffne im Browser http://192.168.4.1, tippe auf „Configure WiFi“, wähle dein 2,4-GHz-Heimnetz aus, gib das WLAN-Passwort ein und bestätige mit „Save“.
+1. Öffne Smart_Tuerklingel_Pro.ino in der Arduino IDE (bootscreen.h und anleitung.h müssen im selben Ordner liegen).
+2. Wähle unter Werkzeuge: Board „LOLIN(WEMOS) D1 R2 & mini“, Flash Size „4MB (FS:2MB OTA:~1019KB)“ sowie bei Erstinstallation Erase Flash „All Flash Contents“.
+3. Flashe den Sketch auf den Wemos D1 Mini. Nach dem Start öffnet das Gerät für 3 Minuten (180 Sekunden) den offenen WLAN-Hotspot „Tuerklingel-Setup“.
+4. Verbinde dich mit „Tuerklingel-Setup“, öffne http://192.168.4.1, tippe auf „Configure WiFi“, wähle dein 2,4-GHz-Heimnetz aus und speichere das Passwort.
 
-Schritt 3: Ersteinrichtung im Browser & Polaritäts-Check
-1. Sobald der Controller mit deinem WLAN verbunden ist, öffne http://fallblattuhr.local (oder die auf OLED-Menüseite 7 angezeigte IP-Adresse) im Browser:
-  - Lege dein persönliches Admin- & OTA-Passwort fest (mindestens 4 Zeichen).
-  - Lies die Uhrzeit ab, die gerade mechanisch auf den Fallblättern steht (z. B. 14:22), und trage sie als Startwert ein.
-  - Prüfe die Impulslänge (Standard: 700 ms).
-  - Optional: Trage deinen ntfy-Kanalnamen für Push-Mitteilungen ein.
-2. Klicke auf „Einrichtung abschließen & starten“.
-3. Polaritäts-Test: Falls der erste Impuls das Fallblatt nicht weiterbewegt (weil zufällig dieselbe Polarität gesendet wurde wie beim letzten Impuls in den 80er Jahren), klicke im Web-Dashboard oder am Drehgeber (Menüseite 3) einmal auf „Polarität umkehren“ – danach läuft die Uhr dauerhaft im Takt.
+Schritt 3: Basis-Setup im Browser durchführen
+1. Öffne http://klingel.local (oder die auf OLED-Seite 8 angezeigte IP-Adresse) im Browser.
+2. Trage im Einrichtungs-Assistenten dein Admin-/OTA-Passwort, die FRITZ!Box-IP (Standard: 192.168.178.1), deinen TR-064-Benutzernamen samt Passwort, die Ziel-Rufnummer (**9) sowie optional deinen ntfy-Kanal ein und klicke auf „Einrichtung abschließen & starten“.
 
 3. Bedienungsanleitung am Gerät (OLED & Drehgeber)
-Beim Einschalten zeigt das Display für 2,2 Sekunden den Startbildschirm („Fallblattuhr Pro – 12V Nebenuhr Sync“ inkl. ML-Logo). Nach 60 Sekunden Inaktivität schaltet sich das Display automatisch ab (OLED-Schoner) – der erste Dreh oder Klick weckt es auf.
-Durch Drehen wechselst du zwischen den 7 Menü-Ansichten (ein langer Druck >= 900 ms löst auf jeder Seite sofort einen +1-Minuten-Impuls aus):
+Nach 5 Minuten Inaktivität schaltet sich das Display automatisch ab – der erste Dreh oder Klick weckt es auf, ohne versehentlich Einstellungen zu verändern.
+Durch Drehen wechselst du zwischen den 8 Menü-Ansichten:
+1. KLINGEL: Zeigt den Status (BEREIT / NACHTRUHE / STUMM), das letzte Klingelereignis und die Zielnummer (**9). Klick: Löst ein Test-Klingeln aus.
+2. VERLAUF: Zeigt die letzten 4 Klingelereignisse mit Datum und Uhrzeit ([T] = Web-Test).
+3. RUNDRUF: Klick schaltet den FRITZ!Box-Telefonrundruf dauerhaft AN oder AUS.
+4. SPERRZEIT: Klick & Drehen passt die Cooldown-Sperrzeit zwischen zwei Klingelvorgängen (5–120 Sek.) dauerhaft an.
+5. GONG INT.: Klick schaltet den internen Piezo-Gong (D8) dauerhaft AN oder AUS.
+6. GONG EXT.: Klick schaltet den externen Hausgong über das 5V-Relais (D0) dauerhaft AN oder AUS.
+7. NACHTRUHE: Klick schaltet die Nachtruhe dauerhaft AN oder AUS und zeigt darunter den eingestellten Zeitraum.
+8. WLAN-INFO: Zeigt http://klingel.local, die IP-Adresse, den letzten TR-064-Status, die WLAN-Signalstärke und ein Icon bei aktiver Browser-Verbindung.
 
-1. BLATT-STAND (1/7):
-  - Zeigt groß den gespeicherten mechanischen Stand der Fallblätter sowie darunter die aktuelle NTP-Uhrzeit und nächste Schaltpolarität bzw. den Schnellvorlauf-/Nachtruhe-Status. Ein kurzer Klick löst sofort einen manuellen +1-Minuten-Impuls aus.
-2. KALIBRIEREN (2/7):
-  - Kurzer Klick aktiviert den Bearbeitungsmodus: Zuerst die Stunde per Drehen einstellen und klicken, danach die Minute per Drehen einstellen und mit einem weiteren Klick im LittleFS speichern.
-3. POLARITÄT (3/7):
-  - Zeigt die nächste Schaltpolarität (+12V / -12V). Ein kurzer Klick kehrt die Polarität dauerhaft um; ein langer Druck (>= 900 ms) schaltet +1 Minute vor.
-4. 12V IMPULS (4/7):
-  - Kurzer Klick aktiviert den Bearbeitungsmodus, Drehen passt die 12V-Impulsdauer in 50-ms-Schritten (300 bis 1500 ms) an, erneuter Klick speichert im Flash.
-5. NACHTRUHE (5/7):
-  - Kurzer Klick schaltet die Nachtruhe dauerhaft AN oder AUS und zeigt darunter den konfigurierten Zeitraum (Standard: 22:00 - 07:00 Uhr).
-6. TON & LED (6/7):
-  - Zeigt den Status von Piezo-Buzzer und Status-LED. Ein kurzer Klick schaltet die akustischen Signale AN oder AUS.
-7. WLAN & INFO (7/7):
-  - Zeigt die lokale IP-Adresse, die WLAN-Signalstärke in dBm, den Gesamtzähler der geschalteten Minutenimpulse sowie die Adresse http://fallblattuhr.local. Ein kurzer Klick startet den LED-Regenbogentest.
+4. Bedienung über das Web-Dashboard & OTA-Updates
+Öffne im Browser http://klingel.local (oder die auf Seite 8 angezeigte IP-Adresse):
+• Hauptkarte: Live-Uhrzeit, Betriebsstatus, FRITZ!Box-Verbindungsstatus, letztes Klingelereignis samt Gesamtzähler sowie Buttons für „Test-Klingeln auslösen“ und „Display aufwecken“.
+• Klingel-Protokoll: Tages- und Gesamtzähler sowie die letzten 40 Klingelereignisse mit CSV-Export (tuerklingel_protokoll.csv).
+• Einstellungen (Passwortgeschützt):
+  • FRITZ!Box-Parameter: IP-Adresse, Port (49000), Benutzername, Passwort, Ziel-Rufnummer (**9), Telefon-Klingeldauer (3–30 Sek., Standard: 7 Sek.) und Sperrzeit (3–120 Sek., Standard: 20 Sek.).
+  • Benachrichtigungen & Zeit: ntfy-Topic, eigener ntfy-Server (z. B. http://ntfy.sh oder lokale Server-IP), Nachtruhe-Uhrzeiten und NTP-Zeitserver.
+  • Schnellschalter, Melodie & Tests: Rundruf, Gong intern (Piezo), Gong Extern (5V-Relais an D0), Piezo-Gong Melodie (5 Varianten), Nachtruhe, Nachts-Anruf, ntfy-Push, Status-LED, Gong Intern-Test, Test Extern-Gong und LED-Test.
+  • Wartung & Backup: JSON-Backup speichern (tuerklingel_pro_backup.json) & wiederherstellen, Passwort ändern, WLAN zurücksetzen, Werkseinstellungen, ESP-Neustart und direktes .bin-Firmware-Update (auch per ArduinoOTA über Werkzeuge -> Port -> Netzwerk-Ports möglich).
 
-4. Technischer Anschlussplan (Wemos D1 Mini / ESP8266)
-A. Pin-Belegung am Wemos D1 Mini
-- 1,3" OLED Display (SH1106): VCC / GND -> Wemos 3V3 / G (Stromversorgung 3,3V)
-- 1,3" OLED Display (SH1106): SCL / SDA -> Wemos D1 / D2 (I2C Takt- und Datenleitung, Ausrichtung: U8G2_R0)
-- Drehgeber (KY-040): + / GND -> Wemos 3V3 / G (Stromversorgung 3,3V)
-- Drehgeber (KY-040): CLK / DT / SW -> Wemos D6 / D7 / D3 (Drehrichtung A/B und Tastendruck)
-- 12V H-Brücke (DRV8871 / L298N): IN1 / IN2 -> Wemos D5 (GPIO 14) / D0 (GPIO 16) (Steuersignale für polwechselnde +12V / -12V Impulse)
-- WS2812B LED (1 Pixel): DIN / 5V / GND -> Wemos D4 (mit 330 Ohm Schutzwiderstand) / 5V / G (farbliche Statusanzeige & Impuls-Blitz)
-- Piezo-Buzzer (passiv): + / - -> Wemos D8 (GPIO 15) / G (akustische Rückmeldung & Sync-Melodie)
-- Stromversorgung Wemos D1 Mini: 5V / G -> Ausgang OUT+ / OUT- des auf 5,0 V eingestellten Step-Down-Wandlers (LM2596 / MP1584EN)
-
-B. Anschluss der 12V-Leistungsseite & Uhrenspule (Sicherheitshinweis!)
-- 12V-Netzteil: Versorgt parallel den Eingang (IN+ / IN-) des Step-Down-Wandlers sowie den Leistungseingang (VM / GND) der H-Brücke. Niemals 24 V direkt an einen Pin des Wemos D1 Mini anlegen!
-- L298N-Hinweis: Wird statt eines DRV8871 ein klassisches L298N-Modul verwendet, muss der 5V-Enable-Jumper auf der Platine zwingend abgezogen werden, da der integrierte 78M05-Spannungsregler nur bis ca. 12–15 V zugelassen ist und bei 24 V zerstört wird.
-- Siemens-Fallblattuhr: Die beiden Ausgänge OUT1 und OUT2 der H-Brücke werden direkt mit den zwei Anschlussklemmen des Uhrenwerks verbunden.
+5. Technischer Anschlussplan (Wemos D1 Mini / ESP8266)
+• 1,3" OLED Display (SH1106): VCC / GND -> Wemos 3V3 / G | SCL / SDA -> Wemos D1 / D2 (I2C)
+• Drehgeber (KY-040): + / GND -> Wemos 3V3 / G | CLK / DT / SW -> Wemos D6 / D7 / D3
+• Piezo-Buzzer (passiv): + / - -> Wemos D8 (GPIO 15) / G
+• WS2812B LED (1 Pixel, optional): DIN / 5V / GND -> Wemos D4 (GPIO 2) / 5V / G
+• Klingeltaster / Optokoppler (PC817 / LTV-814): Signal -> Wemos D5 (GPIO 14) gegen GND (beim Anschluss an einen 8V–12V AC Klingeltrafo zwingend über Optokoppler galvanisch trennen!)
+• 5V-Relaismodul (optional, Low-Level-Trigger für externen Gong): IN / VCC / GND -> Wemos D0 (GPIO 16) / 5V / G
+• Optional 5V-Versorgung aus Klingeltrafo: 8V–12V AC Dauerstrom -> Brückengleichrichter (4x 1N4007) -> Glättungselko (470 µF / 50V) -> Step-Down-Wandler LM2596 (vorab auf exakt 5,0 V DC einregeln!) -> Wemos 5V / G.
 )rawliteral";
