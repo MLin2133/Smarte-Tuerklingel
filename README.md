@@ -1,6 +1,6 @@
 # 🔔 Smarte Türklingel Pro (ESP8266)
 
-Eine autarke, smarte Türklingel-Erweiterung für den **ESP8266** (Wemos D1 Mini / NodeMCU), die beim Betätigen des Klingeltasters über die lokale **TR-064-Schnittstelle einer FRITZ!Box** (per speichersparendem HTTP-Digest ohne externe SOAP-Bibliothek) einen internen Rundruf (`**9`) auf allen DECT-/IP-Telefonen auslöst, nach einer einstellbaren Klingeldauer automatisch auflegt, Ereignisse auf einem **1,3" SH1106 OLED-Display** anzeigt, per **Drehencoder (KY-040)** bedient wird und ein umfangreiches **Web-Dashboard** inkl. Klingel-Protokoll, Nachtruhe und Push-Benachrichtigungen (**ntfy**) bereitstellt.
+Eine autarke, smarte Türklingel-Erweiterung für den **ESP8266** (Wemos D1 Mini / NodeMCU), die beim Betätigen des Klingeltasters über die lokale **TR-064-Schnittstelle einer FRITZ!Box** (per speichersparendem HTTP-Digest ohne externe SOAP-Bibliothek) einen internen Rundruf (`**9`) auf allen DECT-/IP-Telefonen auslöst, nach einer einstellbaren Klingeldauer automatisch auflegt, Ereignisse auf einem **OLED-Display (1,3" SH1106)** anzeigt, per **Drehencoder (KY-040)** bedient wird und ein umfangreiches **Web-Dashboard** inkl. Klingel-Protokoll, Nachtruhe und Push-Benachrichtigungen (**ntfy**) sowie OTA-Updates bereitstellt.
 
 ---
 
