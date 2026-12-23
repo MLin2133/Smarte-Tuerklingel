@@ -160,7 +160,7 @@ Für den sauberen Einbau im Kleinverteiler steht ein passgenaues **4-TE DIN-Huts
 * **Unterteil:** Integrierter **35-mm-Hutschienen-Clip**, getrennte Bodenfächer für den **Wemos D1 Mini** und die **Optokoppler-Platine (PC817)** sowie Kabeleinführungen oben (Micro-USB 5V) und unten (2 Klingeldrähte).
 * **Druckempfehlung:**
   * **Material:** **PETG** oder **ASA** (wärmebeständiger und elastischer für den Hutschienen-Clip als PLA)
-  * **Einstellungen:** `0,20 mm` Schichthöhe, `20–25 %` Infill, `3` Wandlinien – beide Teile liegen flach auf dem Druckbett und benötigen **keine Stützstrukturen (Supports)**.
+  * **Einstellungen:** `0,20 mm` Schichthöhe, `20–25 %` Infill, `3` Wandlinien – beide Teile liegen flach auf dem Druckbett und benötigen aber Stützstrukturen (Supports)**.
 
 ---
 
